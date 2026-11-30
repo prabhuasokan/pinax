@@ -1,32 +1,33 @@
 # Pinax
 
-Small, single-purpose Mac menu bar apps. Each one is a single Swift file with no dependencies, built with one script.
+Small, single-purpose Mac utilities. Each one does one job, has as little interface as it can get away with, and is built from its own folder with one script. Some live in the menu bar; some are tiny windowed apps.
 
 *Pinax* (πίναξ) is Greek for a board or tablet that things are listed on.
 
 ## Apps
 
-| App | What it puts in your menu bar |
-|---|---|
-| [Fable Meter](fable-meter/) | One Claude usage limit as text, e.g. `Fable 30% used · 70% left · Sat` |
-| [Shelf](shelf/) | Your last 10 screenshots, ready to drag anywhere |
+| App | Kind | What it does |
+|---|---|---|
+| [Fable Meter](fable-meter/) | Menu bar | Shows one Claude usage limit as text, e.g. `Fable 30% used · 70% left · Sat` |
+| [Shelf](shelf/) | Menu bar | Keeps your last 10 screenshots ready to drag anywhere |
+| [Tape](tape/) | Window | Saves the audio from a YouTube link, trimmed QuickTime-style |
 
 ## Install
 
-You need macOS 13 or later and the Xcode Command Line Tools (`xcode-select --install`).
+You need macOS 13 or later (Tape needs 14) and the Xcode Command Line Tools (`xcode-select --install`).
 
 ```bash
 git clone https://github.com/prabhuasokan/pinax.git
 cd pinax
-./fable-meter/build.sh   # or ./shelf/build.sh
+./fable-meter/build.sh   # or ./shelf/build.sh, ./tape/build.sh
 open ~/Applications/FableMeter.app
 ```
 
-Each `build.sh` compiles the app, signs it locally (ad hoc), and installs it to `~/Applications`. Nothing is downloaded and nothing needs admin rights.
+Each `build.sh` compiles the app, signs it locally (ad hoc), and installs it to `~/Applications`. Building downloads nothing and needs no admin rights.
 
-To start an app at login, add it under System Settings → General → Login Items.
+To start a menu bar app at login, add it under System Settings → General → Login Items.
 
-To remove an app, quit it from its menu and delete it from `~/Applications`.
+To remove an app, quit it and delete it from `~/Applications`.
 
 ## Fable Meter
 
@@ -57,6 +58,31 @@ A menu bar icon that opens your 10 most recent screenshots.
 
 It reads the folder macOS saves screenshots to (set in the Screenshot app's Options menu; the Desktop if never changed) and updates as new ones arrive. The first time it opens, macOS asks for permission to read that folder.
 
+## Tape
+
+A small dark window for saving audio from YouTube, with trimming modelled on QuickTime.
+
+1. Paste a YouTube link and press Return. If a link is already on your clipboard, it is filled in for you. You can also drop a link onto the window.
+2. Drag the yellow handles to choose the part you want. Click the waveform to move the playhead; playback stays inside your selection.
+3. Save (⌘S) as M4A, MP3 or WAV. An untrimmed M4A is copied as is, with no re-encoding.
+
+| Key | Does |
+|---|---|
+| Space | Play / pause |
+| I / O | Set start / end at the playhead |
+| ← / → | Move 1 second (hold ⌥ for 0.1 second) |
+| ⌘R | Reset the trim |
+| ⌘N | New link |
+| Esc | Cancel a download |
+
+**It needs** [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [ffmpeg](https://ffmpeg.org), which do the downloading and the encoding:
+
+```bash
+brew install yt-dlp ffmpeg
+```
+
+Tape looks for them in `/opt/homebrew/bin`, `/usr/local/bin` and `~/.local/bin`. If downloads start failing, YouTube has usually changed something; `brew upgrade yt-dlp` normally fixes it. Downloads are kept in a temporary folder and deleted when you quit.
+
 ## Adding an app
 
-Give each app its own folder with a `main.swift` and a `build.sh`, following the two that are here, and add a row to the table above.
+Give each app its own folder with a `main.swift` and a `build.sh`, following the ones that are here, and add a row to the table above.
