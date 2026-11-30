@@ -31,19 +31,17 @@ To remove an app, quit it and delete it from `~/Applications`.
 
 ## Fable Meter
 
-Shows one Claude usage limit as menu bar text. Click it for every limit Codenotch knows about, with reset times.
+Shows one Claude usage limit as menu bar text. Click it for all your Claude limits with their reset times, or to refresh on demand.
 
-**It needs two other things running:**
+**It needs** the Claude Code command-line tool, installed and signed in (`claude auth login`). Fable Meter gets its numbers by asking that tool, the same as typing `/usage` in Claude Code. The call is answered locally, costs nothing and uses none of your limit. Fable Meter never touches your login or the network itself.
 
-- [Codenotch](https://hivinz.com), which fetches the usage numbers. Fable Meter makes no network requests of its own; it only reads the readings Codenotch caches in its preferences on your Mac.
-- The Claude Code command-line tool, signed in (`claude auth login`). Codenotch borrows that login to read Claude usage.
+It refreshes every 5 minutes, after the Mac wakes, and whenever you open the dropdown.
 
-If the numbers stop updating, the menu bar shows `⚠ Fable stale · 3 hr` instead of an old number. That almost always means the Claude Code login expired; run `claude auth login` and it recovers within a minute.
+If it cannot get a reading, the menu bar shows a warning instead of an old number: `⚠ Fable · sign in` when the Claude Code login has expired (run `claude auth login`), or `⚠ Fable stale · 3 hr` when the last reading is too old to trust.
 
-**Choosing which limit to show.** The default is the Claude limit labelled "Fable". To show a different one, set the provider and the limit's label as they appear in the dropdown, then reopen the app:
+**Choosing which limit to show.** The default is the limit labelled "Fable". To show a different one, set its label as it appears in the dropdown, then reopen the app:
 
 ```bash
-defaults write com.prabhuasokan.fablemeter provider claude
 defaults write com.prabhuasokan.fablemeter window "All models"
 ```
 
