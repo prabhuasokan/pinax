@@ -9,7 +9,6 @@ Small, single-purpose Mac menu bar apps. Each one is a single Swift file with no
 | App | What it puts in your menu bar |
 |---|---|
 | [Fable Meter](fable-meter/) | One Claude usage limit as text, e.g. `Fable 30% used · 70% left · Sat` |
-| [Flow Switch](flow-switch/) | A one-click on/off switch for Wispr Flow |
 | [Shelf](shelf/) | Your last 10 screenshots, ready to drag anywhere |
 
 ## Install
@@ -19,7 +18,7 @@ You need macOS 13 or later and the Xcode Command Line Tools (`xcode-select --ins
 ```bash
 git clone https://github.com/prabhuasokan/pinax.git
 cd pinax
-./fable-meter/build.sh   # or ./flow-switch/build.sh, ./shelf/build.sh
+./fable-meter/build.sh   # or ./shelf/build.sh
 open ~/Applications/FableMeter.app
 ```
 
@@ -46,16 +45,6 @@ If the numbers stop updating, the menu bar shows `⚠ Fable stale · 3 hr` inste
 defaults write com.prabhuasokan.fablemeter provider claude
 defaults write com.prabhuasokan.fablemeter window "All models"
 ```
-
-## Flow Switch
-
-A menu bar icon that turns [Wispr Flow](https://wisprflow.ai) on and off.
-
-- Left click: launch Wispr Flow if it is off, quit it if it is on. Turning off takes a few seconds; the icon stays dimmed until it is ready again.
-- Right click: Quit Flow Switch.
-- Plain bars mean on. Dimmed bars with a slash mean off.
-
-Wispr Flow has to be installed. Flow Switch does not change any of its settings.
 
 ## Shelf
 
