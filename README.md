@@ -10,6 +10,7 @@ Small, single-purpose Mac menu bar apps. Each one is a single Swift file with no
 |---|---|
 | [Fable Meter](fable-meter/) | One Claude usage limit as text, e.g. `Fable 30% used · 70% left · Sat` |
 | [Flow Switch](flow-switch/) | A one-click on/off switch for Wispr Flow |
+| [Shelf](shelf/) | Your last 10 screenshots, ready to drag anywhere |
 
 ## Install
 
@@ -18,7 +19,7 @@ You need macOS 13 or later and the Xcode Command Line Tools (`xcode-select --ins
 ```bash
 git clone https://github.com/prabhuasokan/pinax.git
 cd pinax
-./fable-meter/build.sh   # or ./flow-switch/build.sh
+./fable-meter/build.sh   # or ./flow-switch/build.sh, ./shelf/build.sh
 open ~/Applications/FableMeter.app
 ```
 
@@ -55,6 +56,17 @@ A menu bar icon that turns [Wispr Flow](https://wisprflow.ai) on and off.
 - Plain bars mean on. Dimmed bars with a slash mean off.
 
 Wispr Flow has to be installed. Flow Switch does not change any of its settings.
+
+## Shelf
+
+A menu bar icon that opens your 10 most recent screenshots.
+
+- Drag any screenshot out of the panel into another app, a chat, an email or a Finder window. It hands over the real file.
+- Click a screenshot to see it larger. Click it again, the back arrow, or Esc to return to the list.
+- Right click a screenshot to open it, show it in Finder, or copy it.
+- The power button in the panel's corner quits Shelf.
+
+It reads the folder macOS saves screenshots to (set in the Screenshot app's Options menu; the Desktop if never changed) and updates as new ones arrive. The first time it opens, macOS asks for permission to read that folder.
 
 ## Adding an app
 
