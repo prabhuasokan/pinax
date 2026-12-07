@@ -70,7 +70,7 @@ func parseETA(_ text: String) -> (long: String, short: String)? {
     let lines = text.components(separatedBy: .newlines)
     let flat = lines.joined(separator: " ")
     // "10:17 – 10:32 AM", "10:17 AM - 10:32 AM", "11:50 AM–12:05 PM"
-    let range = #"\b(\d{1,2}:\d{2})\s*([AP]M)?\s*(?:[–—-]|to)\s*(\d{1,2}:\d{2})\s*([AP]M)\b"#
+    let range = #"(?<!\d)(\d{1,2}:\d{2})\s*([AP]M)?\s*(?:[–—-]|to)\s*(\d{1,2}:\d{2})\s*([AP]M)\b"#
     for candidate in lines + [flat] {
         if let m = firstMatch(range, in: candidate), let from = m[1], let to = m[3], let endMeridiem = m[4] {
             let startMeridiem = m[2].map { " " + $0.uppercased() } ?? ""
@@ -78,7 +78,7 @@ func parseETA(_ text: String) -> (long: String, short: String)? {
         }
     }
     // A single time on a line that is about arrival: "Arrives by 10:32 AM"
-    let single = #"\b(\d{1,2}:\d{2})\s*([AP]M)\b"#
+    let single = #"(?<!\d)(\d{1,2}:\d{2})\s*([AP]M)\b"#
     for line in lines where firstMatch(#"arriv|estimat|deliver|drop.?off|\beta\b|\bby\b"#, in: line) != nil {
         if let m = firstMatch(single, in: line), let time = m[1], let meridiem = m[2] {
             return ("\(time) \(meridiem.uppercased())", time)
@@ -96,6 +96,16 @@ func parseETA(_ text: String) -> (long: String, short: String)? {
     return nil
 }
 
+/// The tracking page's headline carries a copy of itself for screen readers:
+/// "Picking up your orderPicking up your order status update". Returns it once.
+func tidyHeadline(_ raw: String) -> String {
+    var line = raw
+    if let m = firstMatch(#"^(.*?)\s*status update$"#, in: line), let body = m[1] { line = body }
+    let half = line.count / 2
+    if line.count >= 8, line.count % 2 == 0, line.prefix(half) == line.suffix(half) { line = String(line.prefix(half)) }
+    return line.trimmingCharacters(in: .whitespaces)
+}
+
 /// Reads a tracking page (or an in-progress card on the Orders page).
 /// `headings` are the page's heading elements in order; they are tried before the body text.
 func parseTracking(text: String, headings: [String]) -> Reading {
@@ -103,7 +113,7 @@ func parseTracking(text: String, headings: [String]) -> Reading {
     let lines = text.components(separatedBy: .newlines)
         .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
 
-    search: for candidate in headings + lines where candidate.count <= 70 {
+    search: for candidate in (headings + lines).map(tidyHeadline) where candidate.count <= 70 {
         for entry in statusPatterns where firstMatch(entry.pattern, in: candidate) != nil {
             reading.status = candidate
             reading.short = entry.short
@@ -121,6 +131,11 @@ func parseTracking(text: String, headings: [String]) -> Reading {
             reading.store = name
             break
         }
+    }
+    // The tracking page lists the store right under "Order details".
+    if reading.store == nil, let index = lines.firstIndex(where: { $0.caseInsensitiveCompare("Order details") == .orderedSame }),
+       index + 1 < lines.count, lines[index + 1].count <= 60 {
+        reading.store = lines[index + 1]
     }
     return reading
 }
@@ -414,7 +429,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
         if loadingTracking {
             var reading = parseTracking(text: page.text, headings: page.headings)
-            if reading.hasAnything, let url = trackingURL {
+            if reading.hasAnything, let url = URL(string: page.href) ?? trackingURL {
                 trackingMisses = 0
                 if reading.store == nil { reading.store = cardStore }
                 state = .active(Order(reading: reading, store: reading.store, url: url))
@@ -474,6 +489,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         if loading {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.sample(attempt: 0) }
+            return
+        }
+        // The sign-in window is up and DoorDash has just landed back on its own site:
+        // the sign-in went through. Put the window away and read the order.
+        if window.isVisible, case .signedOut = state, let url = webView.url,
+           url.host == "www.doordash.com", !url.path.contains("login"), !url.path.contains("auth") {
+            window.close()   // windowWillClose starts the check
         }
     }
 
