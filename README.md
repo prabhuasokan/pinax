@@ -46,6 +46,12 @@ If it cannot get a reading, the menu bar shows a warning instead of an old numbe
 defaults write com.prabhuasokan.fablemeter window "All models"
 ```
 
+**Short and full text.** On laptop-sized screens the menu bar text is shortened to `Fable 30% · Sat` so it does not crowd out other icons; on wide displays it shows the full `Fable 30% used · 70% left · Sat`. To force one form everywhere, then reopen the app:
+
+```bash
+defaults write com.prabhuasokan.fablemeter style compact   # or: full
+```
+
 ## Dash ETA
 
 Shows the status and arrival window of your DoorDash order in the menu bar, e.g. `Preparing · 10:17–10:32`, so you do not need the phone's Live Activity. With no order in progress it is just a small bag icon.

@@ -220,6 +220,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // The timer does not run while the Mac sleeps; catch up shortly after waking.
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(didWake), name: NSWorkspace.didWakeNotification, object: nil)
+        // Switching between the laptop screen and an external display changes the title form.
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(screensChanged),
+            name: NSApplication.didChangeScreenParametersNotification, object: nil)
+    }
+
+    @objc private func screensChanged() {
+        refreshTitle()
     }
 
     @objc private func didWake() {
@@ -260,6 +268,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return false
     }
 
+    // The short form ("Fable 13% · Sat") keeps the menu bar from overflowing on
+    // laptop screens; wide displays get the full text. Force either with
+    //   defaults write com.prabhuasokan.fablemeter style compact   (or: full)
+    private var usesCompactTitle: Bool {
+        switch UserDefaults.standard.string(forKey: "style") {
+        case "compact": return true
+        case "full": return false
+        default:
+            let screen = item.button?.window?.screen ?? NSScreen.main
+            return (screen?.frame.width ?? 0) < 2000
+        }
+    }
+
     private func refreshTitle() {
         guard let button = item.button else { return }
         guard let limit = headline, !isStale else {
@@ -278,7 +299,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             return
         }
-        var parts = ["\(limit.label) \(limit.usedPercent)% used", "\(100 - limit.usedPercent)% left"]
+        var parts = usesCompactTitle
+            ? ["\(limit.label) \(limit.usedPercent)%"]
+            : ["\(limit.label) \(limit.usedPercent)% used", "\(100 - limit.usedPercent)% left"]
         if let reset = resetText(limit.resetsAt, long: false) {
             parts.append(reset)
         }
