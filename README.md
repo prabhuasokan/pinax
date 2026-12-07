@@ -9,6 +9,7 @@ Small, single-purpose Mac utilities. Each one does one job, has as little interf
 | App | Kind | What it does |
 |---|---|---|
 | [Fable Meter](fable-meter/) | Menu bar | Shows one Claude usage limit as text, e.g. `Fable 30% used · 70% left · Sat` |
+| [Dash ETA](dash-eta/) | Menu bar | Shows your active DoorDash order's status and arrival window, e.g. `Preparing · 10:17–10:32` |
 | [Shelf](shelf/) | Menu bar | Keeps your last 10 screenshots ready to drag anywhere |
 | [Tape](tape/) | Window | Saves the audio from a YouTube link, trimmed QuickTime-style |
 
@@ -19,7 +20,7 @@ You need macOS 13 or later (Tape needs 14) and the Xcode Command Line Tools (`xc
 ```bash
 git clone https://github.com/prabhuasokan/pinax.git
 cd pinax
-./fable-meter/build.sh   # or ./shelf/build.sh, ./tape/build.sh
+./fable-meter/build.sh   # or ./dash-eta/build.sh, ./shelf/build.sh, ./tape/build.sh
 open ~/Applications/FableMeter.app
 ```
 
@@ -43,6 +44,24 @@ If it cannot get a reading, the menu bar shows a warning instead of an old numbe
 
 ```bash
 defaults write com.prabhuasokan.fablemeter window "All models"
+```
+
+## Dash ETA
+
+Shows the status and arrival window of your DoorDash order in the menu bar, e.g. `Preparing · 10:17–10:32`, so you do not need the phone's Live Activity. With no order in progress it is just a small bag icon.
+
+**Signing in.** Choose "Sign in to DoorDash…" from its menu and sign in on DoorDash's own page in the window that opens, then close the window. Dash ETA never sees or stores your password; the login is kept by WebKit in the app's own data, and lasts until DoorDash expires it. Email and password is the most dependable way in; "Continue with Google" may refuse to run inside an app window. When the login has expired the menu bar says `sign in`.
+
+**How it reads the order.** DoorDash has no public API for this, so Dash ETA keeps a hidden web view and reads the pages you would: your Orders page for an order in progress, then that order's tracking page. The dropdown shows the store, the status, the arrival window and whether it is on time; "Open Tracking Page" opens the order in Google Chrome.
+
+It checks every 45 seconds while an order is on its way, and every 10 minutes otherwise. Opening the dropdown or "Refresh Now" checks at once, which is the quick way to pick up an order you have just placed.
+
+If DoorDash puts up a "verify you are human" check, the menu bar says `check` and the window opens once so you can clear it yourself. Dash ETA does not try to get past such checks.
+
+Because it reads a web page rather than an API, a DoorDash redesign can break the reading. To save what it last read for fixing it (`~/Library/Caches/DashETA/`, which will include your order details):
+
+```bash
+defaults write com.prabhuasokan.dasheta debug -bool true
 ```
 
 ## Shelf
