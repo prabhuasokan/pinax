@@ -52,7 +52,7 @@ Shows the status and arrival window of your DoorDash order in the menu bar, e.g.
 
 **Signing in.** Choose "Sign in to DoorDash…" from its menu and sign in on DoorDash's own page in the window that opens, then close the window. Dash ETA never sees or stores your password; the login is kept by WebKit in the app's own data, and lasts until DoorDash expires it. Email and password is the most dependable way in; "Continue with Google" may refuse to run inside an app window. When the login has expired the menu bar says `sign in`.
 
-**How it reads the order.** DoorDash has no public API for this, so Dash ETA keeps a hidden web view and reads the pages you would: your Orders page for an order in progress, then that order's tracking page. The dropdown shows the store, the status, the arrival window and whether it is on time; "Open Tracking Page" opens the order in Google Chrome.
+**How it reads the order.** DoorDash has no public API for this, so Dash ETA keeps a hidden web view and reads the pages you would: your Orders page for an order in progress, then that order's tracking page. The text is blue while the Dasher is picking up, orange once the order is on its way, and green when it is delivered. The dropdown shows the store, the status, the arrival window and whether it is on time; "Open Tracking Page" opens the order in Google Chrome.
 
 It checks every 45 seconds while an order is on its way, and every 10 minutes otherwise. Opening the dropdown or "Refresh Now" checks at once, which is the quick way to pick up an order you have just placed.
 

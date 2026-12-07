@@ -549,6 +549,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let icon = NSImage(systemSymbolName: "takeoutbag.and.cup.and.straw", accessibilityDescription: "DoorDash order")
         icon?.isTemplate = true
         button.image = icon
+        var tint: NSColor?
+        defer {
+            // The menu bar draws titles and template icons in its own single colour and
+            // ignores a tint, so a coloured stage is drawn as one picture: icon and text.
+            button.setAccessibilityTitle(button.title)
+            if let tint {
+                button.image = stagePicture(text: button.title, color: tint, font: button.font ?? NSFont.menuBarFont(ofSize: 0))
+                button.title = ""
+            }
+        }
         switch state {
         case .starting:
             button.title = ""
@@ -566,8 +576,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             // Once delivered, any time on the page is no longer an arrival estimate.
             let parts = [order.reading.short, order.reading.finished ? nil : order.reading.etaShort].compactMap { $0 }
             button.title = " " + parts.joined(separator: " · ")
+            tint = stageColor(order.reading.short)
             button.toolTip = [order.store, order.reading.status].compactMap { $0 }.joined(separator: " · ")
         }
+    }
+
+    /// Blue while the Dasher is at or going to the store, orange once the food is
+    /// moving towards you, green when it has arrived. Placed and Preparing stay plain.
+    private func stageColor(_ short: String?) -> NSColor? {
+        switch short {
+        case "Dasher to store", "Pickup": return .systemBlue
+        case "On the way", "Arriving": return .systemOrange
+        case "Delivered": return .systemGreen
+        case "Cancelled": return .systemRed
+        default: return nil
+        }
+    }
+
+    private func stagePicture(text: String, color: NSColor, font: NSFont) -> NSImage {
+        let label = NSAttributedString(string: text, attributes: [.foregroundColor: color, .font: font])
+        let symbol = NSImage(systemSymbolName: "takeoutbag.and.cup.and.straw", accessibilityDescription: nil)?
+            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: font.pointSize, weight: .regular)
+                .applying(NSImage.SymbolConfiguration(paletteColors: [color])))
+        let iconSize = symbol?.size ?? .zero
+        let textSize = label.size()
+        let height = max(18, ceil(max(iconSize.height, textSize.height)))
+        let picture = NSImage(size: NSSize(width: ceil(iconSize.width + textSize.width), height: height), flipped: false) { _ in
+            symbol?.draw(in: NSRect(x: 0, y: (height - iconSize.height) / 2, width: iconSize.width, height: iconSize.height))
+            label.draw(at: NSPoint(x: iconSize.width, y: (height - textSize.height) / 2))
+            return true
+        }
+        picture.isTemplate = false
+        return picture
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
