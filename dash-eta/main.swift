@@ -311,6 +311,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         poll()
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(didWake), name: NSWorkspace.didWakeNotification, object: nil)
+        // Switching between the laptop screen and an external display changes the title form.
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(screensChanged),
+            name: NSApplication.didChangeScreenParametersNotification, object: nil)
     }
 
     // Without an Edit menu, ⌘V and friends do nothing in the sign-in window.
@@ -544,6 +548,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     // MARK: Menu bar
 
+    // The short form (just the arrival window, "1:19–1:25") keeps the menu bar from
+    // running under the notch on laptop screens; wide displays get "Pickup · 1:19–1:25".
+    // Force either with
+    //   defaults write com.prabhuasokan.dasheta style compact   (or: full)
+    private var usesCompactTitle: Bool {
+        switch UserDefaults.standard.string(forKey: "style") {
+        case "compact": return true
+        case "full": return false
+        default:
+            let screen = item.button?.window?.screen ?? NSScreen.main
+            return (screen?.frame.width ?? 0) < 2000
+        }
+    }
+
+    @objc private func screensChanged() {
+        refreshTitle()
+    }
+
     private func refreshTitle() {
         guard let button = item.button else { return }
         let icon = NSImage(systemSymbolName: "takeoutbag.and.cup.and.straw", accessibilityDescription: "DoorDash order")
@@ -574,8 +596,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             button.toolTip = "No DoorDash order in progress"
         case .active(let order):
             // Once delivered, any time on the page is no longer an arrival estimate.
-            let parts = [order.reading.short, order.reading.finished ? nil : order.reading.etaShort].compactMap { $0 }
-            button.title = " " + parts.joined(separator: " · ")
+            let eta = order.reading.finished ? nil : order.reading.etaShort
+            if usesCompactTitle, let eta {
+                // The colour already says the stage, so the time alone is enough next to the notch.
+                button.title = " " + eta
+            } else {
+                button.title = " " + [order.reading.short, eta].compactMap { $0 }.joined(separator: " · ")
+            }
             tint = stageColor(order.reading.short)
             button.toolTip = [order.store, order.reading.status].compactMap { $0 }.joined(separator: " · ")
         }
